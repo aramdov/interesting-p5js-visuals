@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conformer Visualization Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .header {
+            background: rgba(0, 0, 0, 0.8);
+            border-bottom: 2px solid #00ff88;
+            padding: 20px 40px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            color: #00ff88;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        .nav {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .nav-btn {
+            background: #1a1a1a;
+            color: #00ff88;
+            border: 1px solid #00ff88;
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .nav-btn:hover {
+            background: #00ff88;
+            color: #000;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 255, 136, 0.3);
+        }
+
+        .nav-btn.active {
+            background: #00ff88;
+            color: #000;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 40px;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: rgba(20, 20, 30, 0.8);
+            border: 1px solid #00ff88;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .card h2 {
+            color: #00ff88;
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+
+        .card p {
+            color: #ccc;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .card ul {
+            color: #aaa;
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+
+        .card ul li {
+            margin-bottom: 8px;
+        }
+
+        .viz-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .viz-card {
+            background: rgba(20, 20, 30, 0.9);
+            border: 1px solid #3498db;
+            border-radius: 10px;
+            padding: 25px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .viz-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(52, 152, 219, 0.3);
+            border-color: #00ff88;
+        }
+
+        .viz-card h3 {
+            color: #3498db;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .viz-card:hover h3 {
+            color: #00ff88;
+        }
+
+        .viz-card .description {
+            color: #aaa;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .viz-card .use-cases {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+
+        .viz-card .use-cases h4 {
+            color: #00ff88;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .viz-card .use-cases ul {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .btn {
+            background: #1a1a1a;
+            color: #00ff88;
+            border: 1px solid #00ff88;
+            padding: 12px 24px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+            font-family: inherit;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background: #00ff88;
+            color: #000;
+            transform: scale(1.05);
+        }
+
+        .code-block {
+            background: #0a0a0a;
+            border: 1px solid #333;
+            border-radius: 5px;
+            padding: 20px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #00ff88;
+            overflow-x: auto;
+        }
+
+        .workflow {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .workflow-step {
+            background: rgba(52, 152, 219, 0.1);
+            border-left: 4px solid #3498db;
+            padding: 20px;
+            border-radius: 5px;
+        }
+
+        .workflow-step h3 {
+            color: #3498db;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .workflow-step .step-number {
+            color: #00ff88;
+            font-size: 24px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .status-ready {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+            border: 1px solid #00ff88;
+        }
+
+        .status-beta {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+            border: 1px solid #ffc107;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 12px;
+            margin-top: 60px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🧬 Conformer Visualization Dashboard</h1>
+        <p>Interactive tools for analyzing SMILES-to-3D conformer generation models</p>
+        <div class="nav">
+            <button class="nav-btn active" onclick="showSection('home')">Home</button>
+            <button class="nav-btn" onclick="showSection('visualizations')">Visualizations</button>
+            <button class="nav-btn" onclick="showSection('workflow')">Workflow</button>
+            <button class="nav-btn" onclick="showSection('documentation')">Documentation</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- HOME SECTION -->
+        <div id="home" class="section active">
+            <div class="card">
+                <h2>Welcome to the Conformer Visualization Suite</h2>
+                <p>
+                    This dashboard provides a comprehensive set of tools for visualizing and analyzing
+                    molecular conformer generation from SMILES strings using large language models (LLMs).
+                </p>
+                <p>
+                    Our visualization suite helps you understand how your model generates 3D molecular
+                    structures, identify failure modes, and validate coverage and precision metrics.
+                </p>
+            </div>
+
+            <div class="card">
+                <h2>Quick Start</h2>
+                <div class="workflow">
+                    <div class="workflow-step">
+                        <h3><span class="step-number">1.</span>Prepare Your Data</h3>
+                        <p>Export your conformer data from pickle files to JSON format:</p>
+                        <div class="code-block">
+python data_loader.py<br>
+# Follow prompts to load ground truth and predicted conformers
+                        </div>
+                    </div>
+
+                    <div class="workflow-step">
+                        <h3><span class="step-number">2.</span>Choose a Visualization</h3>
+                        <p>Select from our suite of specialized visualization tools based on your analysis needs.</p>
+                    </div>
+
+                    <div class="workflow-step">
+                        <h3><span class="step-number">3.</span>Analyze & Debug</h3>
+                        <p>Use interactive features to explore your data, identify patterns, and debug model behavior.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Key Features</h2>
+                <ul>
+                    <li><strong>RMSD Heatmap Explorer:</strong> Visualize RMSD matrices to identify coverage patterns and outliers</li>
+                    <li><strong>3D Conformer Viewer:</strong> Interactive 3D visualization of molecular structures with superposition</li>
+                    <li><strong>Conformer Space Embedding:</strong> t-SNE/UMAP projections to detect mode collapse and diversity</li>
+                    <li><strong>Attention Flow Analyzer:</strong> Understand how your model processes SMILES tokens</li>
+                    <li><strong>Python Data Tools:</strong> Automated RMSD calculation and metric computation</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- VISUALIZATIONS SECTION -->
+        <div id="visualizations" class="section">
+            <div class="card">
+                <h2>Available Visualizations</h2>
+                <p>Click on any visualization to learn more and access the tool.</p>
+            </div>
+
+            <div class="viz-grid">
+                <div class="viz-card" onclick="openViz('rmsd-heatmap.js')">
+                    <h3>📊 RMSD Heatmap Explorer <span class="status-badge status-ready">READY</span></h3>
+                    <div class="description">
+                        Interactive heatmap showing RMSD values between generated and reference conformers.
+                        Click cells to highlight, hover for values, and identify clustering patterns.
+                    </div>
+                    <div class="use-cases">
+                        <h4>Use Cases:</h4>
+                        <ul>
+                            <li>Identify which reference conformers are well-matched</li>
+                            <li>Spot systematic failures and outliers</li>
+                            <li>Validate coverage and precision metrics</li>
+                            <li>Find duplicate or clustered predictions</li>
+                        </ul>
+                    </div>
+                    <a href="https://editor.p5js.org/" target="_blank" class="btn">Open in p5.js Editor</a>
+                </div>
+
+                <div class="viz-card" onclick="openViz('conformer-viewer-3d.html')">
+                    <h3>🔬 3D Conformer Viewer <span class="status-badge status-ready">READY</span></h3>
+                    <div class="description">
+                        Fully interactive 3D molecular structure viewer with CPK coloring, bond visualization,
+                        and superposition capabilities. Compare reference and predicted conformers side-by-side.
+                    </div>
+                    <div class="use-cases">
+                        <h4>Use Cases:</h4>
+                        <ul>
+                            <li>Visual inspection of molecular geometries</li>
+                            <li>Compare reference vs. generated structures</li>
+                            <li>Identify geometric distortions</li>
+                            <li>Validate bond angles and lengths</li>
+                        </ul>
+                    </div>
+                    <a href="conformer-viewer-3d.html" target="_blank" class="btn">Launch Viewer</a>
+                </div>
+
+                <div class="viz-card" onclick="openViz('conformer_embedding.py')">
+                    <h3>🌌 Conformer Space Embedding <span class="status-badge status-ready">READY</span></h3>
+                    <div class="description">
+                        Project conformers into 2D/3D space using t-SNE or UMAP. Visualize the entire
+                        conformer space to identify mode collapse, diversity, and coverage.
+                    </div>
+                    <div class="use-cases">
+                        <h4>Use Cases:</h4>
+                        <ul>
+                            <li>Detect mode collapse in generated conformers</li>
+                            <li>Compare diversity of different model checkpoints</li>
+                            <li>Identify if model explores full conformer space</li>
+                            <li>Visual validation of coverage metrics</li>
+                        </ul>
+                    </div>
+                    <div class="code-block" style="font-size: 11px;">
+python conformer_embedding.py --ground-truth gt.pkl --predicted pred.pkl --smiles "CCO"
+                    </div>
+                </div>
+
+                <div class="viz-card" onclick="openViz('attention-flow.js')">
+                    <h3>🧠 Attention Flow Analyzer <span class="status-badge status-beta">BETA</span></h3>
+                    <div class="description">
+                        Visualize how your LLM attends to different SMILES tokens while generating 3D coordinates.
+                        Inspired by layered rendering techniques from neuroscience visualizations.
+                    </div>
+                    <div class="use-cases">
+                        <h4>Use Cases:</h4>
+                        <ul>
+                            <li>Understand which tokens the model focuses on</li>
+                            <li>Debug coordinate prediction failures</li>
+                            <li>Validate if model learns chemical structure</li>
+                            <li>Identify attention patterns for specific atom types</li>
+                        </ul>
+                    </div>
+                    <a href="https://editor.p5js.org/" target="_blank" class="btn">Open in p5.js Editor</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- WORKFLOW SECTION -->
+        <div id="workflow" class="section">
+            <div class="card">
+                <h2>Recommended Analysis Workflow</h2>
+                <p>Follow this workflow to systematically analyze your conformer generation model:</p>
+
+                <div class="workflow">
+                    <div class="workflow-step">
+                        <h3><span class="step-number">1.</span>Data Preparation</h3>
+                        <p>Load your pickle files and compute RMSD matrices:</p>
+                        <div class="code-block">
+from data_loader import ConformerDataLoader<br>
+<br>
+loader = ConformerDataLoader()<br>
+loader.load_ground_truth('reference_conformers.pkl')<br>
+loader.load_predicted('generated_conformers.pkl')<br>
+<br>
+# Export for visualization<br>
+loader.export_to_json('CCO', 'conformer_data.json')
+                        </div>
+                    </div>
+
+                    <div class="workflow-step">
+                        <h3><span class="step-number">2.</span>High-Level Analysis</h3>
+                        <p>Start with RMSD Heatmap to get overview of model performance:</p>
+                        <ul>
+                            <li>Identify coverage gaps (reference conformers not matched)</li>
+                            <li>Check for clustering (multiple generations matching same reference)</li>
+                            <li>Spot outliers with high RMSD everywhere</li>
+                        </ul>
+                    </div>
+
+                    <div class="workflow-step">
+                        <h3><span class="step-number">3.</span>Diversity Analysis</h3>
+                        <p>Use Conformer Space Embedding to check for mode collapse:</p>
+                        <div class="code-block">
+python conformer_embedding.py \<br>
+  --ground-truth reference.pkl \<br>
+  --predicted generated.pkl \<br>
+  --smiles "CCO" \<br>
+  --method umap \<br>
+  --dimensions 2
+                        </div>
+                        <p>Look for:</p>
+                        <ul>
+                            <li>Overlap between reference and generated clouds</li>
+                            <li>Clustering patterns indicating mode collapse</li>
+                            <li>Diversity compared to reference set</li>
+                        </ul>
+                    </div>
+
+                    <div class="workflow-step">
+                        <h3><span class="step-number">4.</span>Structural Inspection</h3>
+                        <p>Use 3D Conformer Viewer for detailed geometric analysis:</p>
+                        <ul>
+                            <li>Visually inspect superposed structures</li>
+                            <li>Check bond lengths and angles</li>
+                            <li>Identify specific geometric distortions</li>
+                        </ul>
+                    </div>
+
+                    <div class="workflow-step">
+                        <h3><span class="step-number">5.</span>Model Interpretation (Advanced)</h3>
+                        <p>If you have attention weights, use Attention Flow Analyzer to understand model behavior:</p>
+                        <ul>
+                            <li>See which tokens influence each coordinate prediction</li>
+                            <li>Identify if model attends to bonded atoms</li>
+                            <li>Debug specific failure cases</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Interpreting Results</h2>
+                <h3>Good Model Performance:</h3>
+                <ul>
+                    <li><strong>RMSD Heatmap:</strong> Diagonal or near-diagonal pattern (each reference matched by ≥1 generated)</li>
+                    <li><strong>Embedding:</strong> Generated conformers spread throughout reference space</li>
+                    <li><strong>3D Viewer:</strong> Superposed structures align well with minor deviations</li>
+                </ul>
+
+                <h3>Common Issues:</h3>
+                <ul>
+                    <li><strong>Mode Collapse:</strong> Embedding shows tight clustering, heatmap shows vertical bands</li>
+                    <li><strong>Low Coverage:</strong> Some reference conformers have no close matches (high RMSD everywhere)</li>
+                    <li><strong>Low Precision:</strong> Many generated conformers don't match any reference (horizontal bands)</li>
+                    <li><strong>Geometric Errors:</strong> 3D viewer shows distorted bond angles or unrealistic geometries</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- DOCUMENTATION SECTION -->
+        <div id="documentation" class="section">
+            <div class="card">
+                <h2>Documentation</h2>
+
+                <h3>Data Format Requirements</h3>
+                <p>Your pickle files should contain dictionaries with the following structure:</p>
+                <div class="code-block">
+{<br>
+  "SMILES_string": [<br>
+    np.array([[x1, y1, z1], [x2, y2, z2], ...]),  # Conformer 1<br>
+    np.array([[x1, y1, z1], [x2, y2, z2], ...]),  # Conformer 2<br>
+    ...<br>
+  ],<br>
+  "another_SMILES": [ ... ],<br>
+  ...<br>
+}
+                </div>
+                <p>Each conformer is an (n_atoms, 3) numpy array of 3D coordinates in Ångströms.</p>
+            </div>
+
+            <div class="card">
+                <h3>Python Dependencies</h3>
+                <p>Install required packages:</p>
+                <div class="code-block">
+pip install numpy scikit-learn umap-learn plotly
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>File Descriptions</h3>
+                <ul>
+                    <li><strong>data_loader.py:</strong> Core utilities for loading pickle files and computing RMSD matrices</li>
+                    <li><strong>conformer_embedding.py:</strong> t-SNE/UMAP embedding generation with Plotly visualization</li>
+                    <li><strong>rmsd-heatmap.js:</strong> p5.js visualization for RMSD matrix heatmaps</li>
+                    <li><strong>conformer-viewer-3d.html:</strong> Three.js-based 3D molecular structure viewer</li>
+                    <li><strong>attention-flow.js:</strong> p5.js visualization for model attention patterns</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>Example Usage</h3>
+                <p>Complete example workflow:</p>
+                <div class="code-block">
+# 1. Load data and compute metrics<br>
+from data_loader import ConformerDataLoader<br>
+<br>
+loader = ConformerDataLoader()<br>
+loader.load_ground_truth('data/reference.pkl')<br>
+loader.load_predicted('data/generated.pkl')<br>
+<br>
+# 2. Get all available molecules<br>
+smiles_list = loader.get_all_smiles()<br>
+print(f"Found {len(smiles_list)} molecules")<br>
+<br>
+# 3. Analyze a specific molecule<br>
+smiles = "CCO"<br>
+rmsd_matrix = loader.compute_rmsd_matrix(smiles)<br>
+metrics = loader.get_coverage_metrics(rmsd_matrix)<br>
+<br>
+print(f"Coverage: {metrics['coverage']:.2%}")<br>
+print(f"Precision: {metrics['precision']:.2%}")<br>
+<br>
+# 4. Export for visualization<br>
+loader.export_to_json(smiles, 'viz_data.json')<br>
+<br>
+# 5. Generate embedding<br>
+# (Run via command line)<br>
+# python conformer_embedding.py --ground-truth data/reference.pkl \<br>
+#   --predicted data/generated.pkl --smiles "CCO" --output embedding.html
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Support & Contributions</h3>
+                <p>This visualization suite is designed for researchers working on molecular conformer generation.</p>
+                <p>For questions, issues, or contributions, please refer to the repository README.</p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Conformer Visualization Dashboard | Built for SMILES-to-3D Research</p>
+    </footer>
+
+    <script>
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+
+            // Update nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        function openViz(filename) {
+            console.log(`Opening visualization: ${filename}`);
+            // In a real implementation, this would open the visualization
+            // For now, just log to console
+        }
+    </script>
+</body>
+</html>

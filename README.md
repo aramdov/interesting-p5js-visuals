@@ -5,6 +5,19 @@ This repository contains a collection of creative visualizations made with p5js.
 ## To see the visualizations in your browser.
 Copy code from the `*.js` files and paste it into the p5js web editor at https://editor.p5js.org/.
 
+## 🧬 New: Molecular Conformer Visualization Suite
+
+A comprehensive set of scientific visualizations for analyzing SMILES-to-3D conformer generation using Large Language Models (LLMs). See [`conformer-visualizations/`](conformer-visualizations/) for:
+
+- **RMSD Heatmap Explorer**: Interactive visualization of RMSD matrices between generated and reference conformers
+- **3D Conformer Viewer**: Three.js-based molecular structure viewer with superposition capabilities
+- **Conformer Space Embedding**: t-SNE/UMAP projections to analyze diversity and detect mode collapse
+- **Attention Flow Analyzer**: Visualize how LLMs attend to SMILES tokens during coordinate generation
+
+**Quick Start**: `cd conformer-visualizations && pip install -r requirements.txt`
+
+Full documentation available at [`conformer-visualizations/README.md`](conformer-visualizations/README.md) or open `conformer-visualizations/dashboard.html` in your browser.
+
 ## List of active prompts and their respective visualizations that I am exploring.
 
 1.	Climate Tech Twist

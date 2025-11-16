@@ -1,0 +1,16 @@
+# Python dependencies for Conformer Visualization Suite
+
+# Core scientific computing
+numpy>=1.20.0
+
+# Machine learning and dimensionality reduction
+scikit-learn>=0.24.0
+umap-learn>=0.5.0
+
+# Interactive visualization
+plotly>=5.0.0
+
+# Optional: Enhanced molecular analysis
+# Uncomment if you want additional features
+# rdkit>=2022.0.0  # For SMILES parsing and bond detection
+# scipy>=1.7.0     # For additional statistical analysis
